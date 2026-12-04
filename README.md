@@ -48,10 +48,9 @@
   * [Install *code-server* as general IDE](#vscode)
   * [Storage engines](#storage-engines)
     + [MySQL Server](#mysql)
-      - [MySQL Web Cient: *DbNinja*](#dbninja)
       - [MySQL Web Cient: *PhpMyAdmin*](#phpmyadmin)
-    + [MS SQL Server](#mssql)
     + [PostgreSQL](#postgres)
+      - [*pgAdmin4* Web Cient](#pgdmin)
     + [Neo4j](#neo4j)
     + [MongoDB](#mongodb)
     + [Redis](#redis)
@@ -554,7 +553,7 @@ The following table lists the default ports for the main services used in this d
 | POSTGRES  |  5432 |
 | SQLSERVER |  1433 |
 | MONGODB   | 27017 |
-| NEO4J     |  7474 |
+|      |  7474 |
 | REDIS     |  6379*|
 | HIVE      |  |
 | HBASE     |  |
@@ -1649,8 +1648,6 @@ You can now run the server by visiting the address , but a better way is to proc
 ```
 
 
-
-
 <br/>
 
 :point_up_2:[Back to Index](#index)
@@ -1810,7 +1807,7 @@ This step requires to have a Web server and a *php* processor already installed 
 
   <a name="phpmyadmin"/>
 
-#### Install PhpMyAdmin, an alternative web client to MySQL Server
+#### Install PhpMyAdmin, a web client for MySQL Server
 This step requires to have a Web server and a *php* processor already installed on the system.
   - install the software:
     ~~~
@@ -1846,118 +1843,6 @@ This step requires to have a Web server and a *php* processor already installed 
 
   <a name="mssql"/>
 
-### MS SQL Server (relational database)
-[MS SQL Server](https://www.microsoft.com/en-gb/sql-server/sql-server-2017) is a relational database system by Microsoft that was open-sourced in 2016.
-
-  - add the GPG key for the system to trust MS SQL apt repository packages:
-    ~~~
-    sudo wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
-    ~~~
-  - add SQL server apt repository to your Ubuntu 18.04 system (notice that the reference in the command to previous Ubuntu version 16.04 is actually correct):
-    ~~~
-    sudo add-apt-repository "$(wget -qO- https://packages.microsoft.com/config/ubuntu/16.04/mssql-server-2017.list)"
-    ~~~
-    If after the updating the following, or similar, error message appears:
-    ~~~
-    The following signatures couldn't be verified because the public key is not available: NO_PUBKEY EB3E94ADBE1229CF
-    ~~~
-    you have to manually add that key to the trusted keyset of the apt packaging system: 
-    ~~~
-    sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys EB3E94ADBE1229CF
-    sudo apt-get update 
-    ~~~
-    If the key that your system is missing differs, simply replace the key at the end of the above command with your key, and run it.
-  - install the mssql-server software:
-    ~~~
-    sudo apt-get install -y mssql-server
-    ~~~
-  - run the *setup* package (when asked, choose option **3** for the *free* edition):
-    ~~~
-    sudo /opt/mssql/bin/mssql-conf setup
-    ~~~
-  - once the configuration is done, verify that the service is up and running:
-    ~~~
-    systemctl status mssql-server
-    ~~~
-
-After the Server installation, we also need to install some additional tool to connect and run T-SQL statements on the server:
-  - add the MS products apt repository to the system
-    ~~~
-    sudo add-apt-repository "$(wget -qO- https://packages.microsoft.com/config/ubuntu/16.04/prod.list)"    
-    ~~~
-  - install MS SQL tools and the unixODBC plugin:
-    ~~~
-    sudo apt-get install -y mssql-tools unixodbc-dev
-    ~~~
-  - connect to the server (notice that *SA* is the name for the admin user):
-    ~~~
-    sqlcmd -S localhost -U SA -P 'password'
-    ~~~
-      if you get a `sqlcmd: command not found` error, then you need to create a *symlink* to make a virtual copy of the :
-    ~~~
-    sudo ln -sfn /opt/mssql-tools/bin/sqlcmd /usr/bin/sqlcmd
-    ~~~
-  - let's check the default databases are all there:
-    ~~~
-    1> SELECT name FROM sys.databases
-    2> go
-    name
-    -------------------------------------------------------------------------------------
-    master
-    tempdb
-    model
-    msdb
-    test
-    (5 rows affected)
-    ~~~
-  - for a more extensive check, let's create a *test* table in the *tempdb* database, add some records, query their existence, then finally drop the table :
-    ~~~
-    1> USE tempdb
-    2> CREATE TABLE test (id  INT, name  NVARCHAR(50), quantity INT)
-    3> INSERT INTO test VALUES (1, 'one', 10)
-    4> INSERT INTO test VALUES (2, 'two', 200)
-    5> INSERT INTO test VALUES (3, 'three', 3000)
-    6> go
-    Changed database context to 'tempdb'.
-    (1 rows affected)
-    (1 rows affected)
-    (1 rows affected)
-    ~~~
-    ~~~
-    1> SELECT * FROM test
-    2> go
-    id          name                                               quantity
-    ----------- -------------------------------------------------- -----------
-              1 one                                                         10
-              2 two                                                        200
-              3 three                                                     3000
-    (3 rows affected)
-    ~~~
-    ~~~
-    1> DROP TABLE test
-    2> go
-    
-    1> exit
-    ~~~
-
-To connect to Sql Server from remote machines you need first to open the TCP port where SQL Server listens for connections. By default, this port is set to `1433`, but we're going to change at once for security reasons.. To change the port, run first the following commands, replacing the `xxxx` string with your desired integer number:
-~~~
-sudo /opt/mssql/bin/mssql-conf set network.tcpport xxxx
-~~~
-then restart the server to 
-~~~
-systemctl restart mssql-server.service
-~~~
-Finally, open the port in the firewall:
-~~~
-sudo ufw allow xxxx
-~~~
-When connecting from remote, you now have to specify the port beside the IP address:
-~~~
-sqlcmd -S ipaddress,port -U usrname -P 'password'
-~~~
-
-From inside *R* you have multiple possibilities to connect to sql server.
 
 
   <a name="mongodb"/>
