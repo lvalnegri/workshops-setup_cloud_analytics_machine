@@ -50,7 +50,7 @@
     + [MySQL Server](#mysql)
       - [MySQL Web Cient: *PhpMyAdmin*](#phpmyadmin)
     + [PostgreSQL](#postgres)
-      - [*pgAdmin4* Web Cient](#pgdmin)
+      - [*pgAdmin4* Web Cient](#pgadmin)
     + [Neo4j](#neo4j)
     + [MongoDB](#mongodb)
     + [Redis](#redis)
@@ -1775,35 +1775,6 @@ We're now in a position to add credentials in a way that avoid people to see pas
     ```
     for(x in dbListConnections(RMySQL())) dbDisconnect(x)
     ```
- 
-
-  <a name="dbninja"/>
-
-#### Install DbNinja, a web client to MySQL Server
-This step requires to have a Web server and a *php* processor already installed on the system.
-  - download the client software:
-    ~~~
-    cd ~/software
-    wget http://dbninja.com/download/dbninja.tar.gz
-    ~~~
-  - create subdirectory in web root (not necessarily the one chosen below):
-    ~~~
-    sudo mkdir /var/www/html/sql
-    ~~~
-  - copy content of zip file in the above directory:
-    ~~~
-    sudo tar -xvzf dbninja.tar.gz -C /var/www/html/sql --strip-components=1
-    ~~~
-  - open the homepage of your new *DbNinja* *MySQL* client at [http://ip_address/sql](), and agree to T&C
-  - check and insert the filename as requested:
-    ~~~
-    sudo ls /var/www/html/sql/_users/
-    ~~~
-  - insert a strong password
-  - login as *admin* using the previous password (this is not either the *MySQL* nor the *Ubuntu* credentials) 
-  - open the top left menu *DbNinja*, then *Settings*, then the *Settings* tab, and check `Hide the ...`. Click *Save*.
-  - to add any *MySQL* Server, open the top left menu *DbNinja*, and under *MySQL Hosts* tab click *Add Host* , complete with the desired *MySQL* username (don't save the password for better security), and finally click *Save*
-
 
   <a name="phpmyadmin"/>
 
@@ -1841,9 +1812,74 @@ This step requires to have a Web server and a *php* processor already installed 
 
   :point_up_2:[Back to Index](#index)
 
-  <a name="mssql"/>
+  <a name="postgres"/>
+
+### PostgreSQL (relational database)
 
 
+#### Server Configuration
+
+Supposing a medium server with a 24-cores CPU, 128GB RAM, and a NVME SSD, with the following stack:
+- Nginx: Web server and reverse proxy.
+- R: Statistical processing and analysis.
+- Python: APIs, geospatial processing and background jobs.
+- MySQL: Another database competing for memory and disk I/O.
+- Docker applications: Additional CPU and memory consumers.
+- Nominatim: OpenStreetMap geocoding and reverse geocoding.
+- OSRM: Routing and route calculations.
+- PostgreSQL 17 + PostGIS: Geographic database and spatial queries.
+an *ideal* first conservative tunig would be the following values:
+```
+# CONNECTIONS
+port = 34591
+max_connections = 30
+
+# MEMORY
+shared_buffers = 24GB
+work_mem = 16MB
+maintenance_work_mem = 1GB
+autovacuum_work_mem = 512MB
+effective_cache_size = 64GB
+
+# DURABILITY
+synchronous_commit = on
+
+# PARALLELISM
+max_worker_processes = 16
+max_parallel_workers = 8
+max_parallel_workers_per_gather = 2
+max_parallel_maintenance_workers = 2
+
+# WAL
+wal_compression = on
+checkpoint_timeout = 15min
+checkpoint_completion_target = 0.9
+max_wal_size = 12GB
+min_wal_size = 2GB
+
+# NVME
+effective_io_concurrency = 200
+maintenance_io_concurrency = 100
+
+# QUERY PLANNER
+random_page_cost = 1.1
+seq_page_cost = 1.0
+
+# AUTOVACUUM
+autovacuum = on
+autovacuum_max_workers = 4
+autovacuum_naptime = 30s
+
+# MONITORING
+track_io_timing = on
+log_checkpoints = on
+
+# HUGE PAGES
+huge_pages = try
+```
+	
+
+  :point_up_2:[Back to Index](#index)
 
   <a name="mongodb"/>
 
