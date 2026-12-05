@@ -1831,7 +1831,6 @@ Supposing a medium server with a 24-cores CPU, 128GB RAM, and a NVME SSD, with t
 an *ideal* first conservative tunig would be the following values:
 ```
 # CONNECTIONS
-port = 34591
 max_connections = 30
 
 # MEMORY
